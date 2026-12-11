@@ -46,11 +46,17 @@ Week 3 đã trích văn bản Markdown, TXT và PDF, chia chunk, gắn project, 
 [API Week 4](app/rag_api.py) ánh xạ bearer token sang danh sách dự án ở cấu hình phía server. Ví dụ dưới đây tạo một token demo ngẫu nhiên chỉ có phạm vi ALPHA và giữ API cùng lệnh `curl` trong một phiên shell. Nếu muốn thử bằng terminal khác, truyền cùng giá trị token vào terminal đó.
 
 ```bash
-
-
 export W04_ALPHA_TOKEN="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(24))')"
 export W04_USER_SCOPES="{\"$W04_ALPHA_TOKEN\":[\"ALPHA\"]}"
 .venv/bin/python -m uvicorn app.rag_api:app --port 8003 --env-file .env.local &
+```
+
+```bash
+# Check port in-used - existing process 
+ss -ltnp 'sport = :8003'
+
+# Kill process 
+kill -9 process_id
 ```
 
 Token thiếu hoặc sai trả `401`. Token hợp lệ nhưng chọn dự án ngoài phạm vi trả `403` trước khi truy vấn pgvector hoặc gọi OpenAI. `project_id` trong JSON chỉ là dự án người dùng muốn hỏi. Quyền truy cập được đọc từ cấu hình của server.
