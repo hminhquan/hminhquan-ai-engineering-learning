@@ -73,3 +73,45 @@ Run the API tests and capture live predictions for the 20 labeled synthetic case
 ```
 
 The evaluation script writes `evidence/week-02/predictions.json`. Use a separate output path with `--output` to keep an existing run.
+
+## Week 3 semantic search
+
+Install the Python dependencies in `.venv` and start the PostgreSQL service with
+`docker compose up -d db`. Set `OPENAI_API_KEY` in the ignored `.env.local`.
+The CLI uses the local training database from Docker Compose by default.
+Set `W03_DATABASE_URL` if using a different PostgreSQL instance with pgvector.
+
+From the repository root, build the index.
+
+```bash
+.venv/bin/python -m scripts.week-03.retrieval ingest
+```
+
+Run a search scoped to one project. Set `W03_ALLOWED_PROJECTS` in the trusted
+operator environment. The requested project must be within that scope.
+
+```bash
+W03_ALLOWED_PROJECTS=ALPHA .venv/bin/python -m scripts.week-03.retrieval search \
+  --project ALPHA --question "What is the UAT sign-off date for Project Alpha?"
+```
+
+Run the 20 public evaluation queries with the training operator's project scope.
+
+```bash
+W03_ALLOWED_PROJECTS=ALPHA,BETA,GAMMA \
+  .venv/bin/python -m scripts.week-03.retrieval evaluate
+```
+
+The evaluation writes `evidence/week-03/retrieval-eval.json`. Use `--output`
+to save a separate run. The CLI intentionally uses operator-provided scope.
+An HTTP deployment would need to derive scope from authenticated identity.
+
+The ingestion manifest contains 15 indexed documents. It points to a synthetic
+PDF rendering of PM-05. Its original TXT remains available as a reference.
+PDF page numbers are one-based. TXT and Markdown use page 1 and offsets into the
+extracted text. Offsets are zero-based and end-exclusive.
+
+The retriever starts at 600 tokens per chunk with a 100-token overlap. It
+embeds new or changed text using `text-embedding-3-small`. Within the authorized
+project, it uses exact cosine distance and returns up to five ranked chunks.
+The project filter runs in SQL before ranking and limiting.
