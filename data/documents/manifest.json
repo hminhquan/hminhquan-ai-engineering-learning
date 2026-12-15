@@ -158,7 +158,7 @@
     "project_id": "GAMMA",
     "category": "pm",
     "title": "Gamma – Approval workflow",
-    "path": "data/documents/PM-05_gamma_approval_workflow.txt",
+    "path": "data/documents/PM-05_gamma_approval_workflow.pdf",
     "uat": "2026-12-04",
     "release": "2026-12-16",
     "risk": "staging access delays",

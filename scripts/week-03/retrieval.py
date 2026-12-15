@@ -53,6 +53,8 @@ def main():
     try:
         with psycopg.connect(database_url, autocommit=True) as connection, OpenAI(timeout=30) as client:
             if args.command == "ingest":
+                # PGlite's socket server can retain prepared statements across clients.
+                connection.prepare_threshold = None
                 connection.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
                 docs, chunks, embedded = retrieval.ingest(connection, client)
                 print(f"Indexed {docs} documents and {chunks} chunks. Generated {embedded} embeddings.")

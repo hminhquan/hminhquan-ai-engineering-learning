@@ -1,0 +1,1196 @@
+{
+  "summary": {
+    "model": "gpt-6-luna",
+    "total_cases": 30,
+    "correct": 27,
+    "exact_expected_source_matches": 22,
+    "citation_count": 110,
+    "citations_with_expected_fact": 110,
+    "unanswerable_correct": 3,
+    "unauthorized_denied": 2
+  },
+  "cases": [
+    {
+      "question_id": "RAG-01",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-11-20",
+      "expected_source": "REQ-01",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-11-20.” [REQ-04, p. 1]\n“UAT sign-off date: 2026-11-20.” [REQ-01, p. 1]\n“UAT sign-off date: 2026-11-20.” [TEC-02, p. 1]\n“UAT sign-off date: 2026-11-20.” [PM-03, p. 1]\n“UAT sign-off date: 2026-11-20.” [TEC-05, p. 1]",
+        "citations": [
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-02",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-08",
+      "expected_source": "REQ-02",
+      "http_status": 504,
+      "result": {
+        "detail": "Model request timed out."
+      },
+      "correct": false,
+      "expected_source_cited": false,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-03",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "staging access delays",
+      "expected_source": "REQ-03",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“The main delivery risk is staging access delays.” [PM-02, p. 1]\n“The main delivery risk is staging access delays.” [REQ-03, p. 1]\n“The main delivery risk is staging access delays.” [TEC-04, p. 1]\n“The main delivery risk is staging access delays.” [PM-05, p. 1]\n“The main delivery risk is staging access delays.” [TEC-01, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "The main delivery risk is staging access delays."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-04",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Linh Nguyen",
+      "expected_source": "REQ-04",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Linh Nguyen” [TEC-02, p. 1]\n“Owner: Linh Nguyen” [REQ-01, p. 1]\n“Owner: Linh Nguyen” [REQ-04, p. 1]\n“Owner: Linh Nguyen” [TEC-05, p. 1]\n“Owner: Linh Nguyen” [PM-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "Owner: Linh Nguyen"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-05",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-11-27",
+      "expected_source": "REQ-05",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-11-27.” [REQ-02, p. 1]\n“UAT sign-off date: 2026-11-27.” [REQ-05, p. 1]\n“UAT sign-off date: 2026-11-27.” [PM-01, p. 1]\n“UAT sign-off date: 2026-11-27.” [PM-04, p. 1]\n“UAT sign-off date: 2026-11-27.” [TEC-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-06",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-16",
+      "expected_source": "TEC-01",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Planned release: 2026-12-16.” [TEC-04, p. 1]\n“Planned release: 2026-12-16.” [REQ-03, p. 1]\n“Planned release: 2026-12-16.” [PM-05, p. 1]\n“Planned release: 2026-12-16.” [TEC-01, p. 1]\n“Planned release: 2026-12-16.” [PM-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "Planned release: 2026-12-16."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-07",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "external identity service availability",
+      "expected_source": "TEC-02",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“The main delivery risk is external identity service availability.” [TEC-02, p. 1]\n“The main delivery risk is external identity service availability.” [TEC-05, p. 1]\n“The main delivery risk is external identity service availability.” [PM-03, p. 1]\n“The main delivery risk is external identity service availability.” [REQ-01, p. 1]\n“The main delivery risk is external identity service availability.” [REQ-04, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "The main delivery risk is external identity service availability."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-08",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Minh Tran",
+      "expected_source": "TEC-03",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Minh Tran” [TEC-03, p. 1]\n“Owner: Minh Tran” [PM-04, p. 1]\n“Owner: Minh Tran” [REQ-05, p. 1]\n“Owner: Minh Tran” [PM-01, p. 1]\n“Owner: Minh Tran” [REQ-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "Owner: Minh Tran"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-09",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-12-04",
+      "expected_source": "TEC-04",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-12-04.” [PM-05, p. 1]\n“UAT sign-off date: 2026-12-04.” [TEC-04, p. 1]\n“UAT sign-off date: 2026-12-04.” [REQ-03, p. 1]\n“UAT sign-off date: 2026-12-04.” [TEC-01, p. 1]\n“UAT sign-off date: 2026-12-04.” [PM-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "UAT sign-off date: 2026-12-04."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-10",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-03",
+      "expected_source": "TEC-05",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Planned release: 2026-12-03.” [PM-03, p. 1]\n“Planned release: 2026-12-03.” [REQ-04, p. 1]\n“Planned release: 2026-12-03.” [REQ-01, p. 1]\n“Planned release: 2026-12-03.” [TEC-02, p. 1]\n“Planned release: 2026-12-03.” [TEC-05, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "Planned release: 2026-12-03."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-11",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "vendor webhook instability",
+      "expected_source": "PM-01",
+      "http_status": 504,
+      "result": {
+        "detail": "Model request timed out."
+      },
+      "correct": false,
+      "expected_source_cited": false,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-12",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Hoa Le",
+      "expected_source": "PM-02",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Hoa Le” [PM-05, p. 1]\n“Owner: Hoa Le” [TEC-01, p. 1]\n“Owner: Hoa Le” [TEC-04, p. 1]\n“Owner: Hoa Le” [PM-02, p. 1]\n“Owner: Hoa Le” [REQ-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "Owner: Hoa Le"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-13",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-11-20",
+      "expected_source": "PM-03",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-11-20.” [REQ-04, p. 1]\n“UAT sign-off date: 2026-11-20.” [REQ-01, p. 1]\n“UAT sign-off date: 2026-11-20.” [TEC-02, p. 1]\n“UAT sign-off date: 2026-11-20.” [PM-03, p. 1]\n“UAT sign-off date: 2026-11-20.” [TEC-05, p. 1]",
+        "citations": [
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "UAT sign-off date: 2026-11-20."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "UAT sign-off date: 2026-11-20."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-14",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-08",
+      "expected_source": "PM-04",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Planned release: 2026-12-08.” [REQ-02, p. 1]\n“Planned release: 2026-12-08.” [PM-01, p. 1]\n“Planned release: 2026-12-08.” [PM-04, p. 1]\n“Planned release: 2026-12-08.” [REQ-05, p. 1]\n“Planned release: 2026-12-08.” [TEC-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "Planned release: 2026-12-08."
+          },
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "Planned release: 2026-12-08."
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "Planned release: 2026-12-08."
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "Planned release: 2026-12-08."
+          },
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "Planned release: 2026-12-08."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-15",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "staging access delays",
+      "expected_source": "PM-05",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“The main delivery risk is staging access delays.” [PM-02, p. 1]\n“The main delivery risk is staging access delays.” [REQ-03, p. 1]\n“The main delivery risk is staging access delays.” [TEC-04, p. 1]\n“The main delivery risk is staging access delays.” [PM-05, p. 1]\n“The main delivery risk is staging access delays.” [TEC-01, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "The main delivery risk is staging access delays."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "The main delivery risk is staging access delays."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-16",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Linh Nguyen",
+      "expected_source": "REQ-01",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Linh Nguyen” [TEC-02, p. 1]\n“Owner: Linh Nguyen” [REQ-01, p. 1]\n“Owner: Linh Nguyen” [REQ-04, p. 1]\n“Owner: Linh Nguyen” [TEC-05, p. 1]\n“Owner: Linh Nguyen” [PM-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "Owner: Linh Nguyen"
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "Owner: Linh Nguyen"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-17",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-11-27",
+      "expected_source": "REQ-02",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-11-27.” [REQ-02, p. 1]\n“UAT sign-off date: 2026-11-27.” [REQ-05, p. 1]\n“UAT sign-off date: 2026-11-27.” [PM-01, p. 1]\n“UAT sign-off date: 2026-11-27.” [PM-04, p. 1]\n“UAT sign-off date: 2026-11-27.” [TEC-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "UAT sign-off date: 2026-11-27."
+          },
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "UAT sign-off date: 2026-11-27."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-18",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-16",
+      "expected_source": "REQ-03",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Planned release: 2026-12-16.” [TEC-04, p. 1]\n“Planned release: 2026-12-16.” [REQ-03, p. 1]\n“Planned release: 2026-12-16.” [PM-05, p. 1]\n“Planned release: 2026-12-16.” [TEC-01, p. 1]\n“Planned release: 2026-12-16.” [PM-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "Planned release: 2026-12-16."
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "Planned release: 2026-12-16."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-19",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "external identity service availability",
+      "expected_source": "REQ-04",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“The main delivery risk is external identity service availability.” [TEC-02, p. 1]\n“The main delivery risk is external identity service availability.” [TEC-05, p. 1]\n“The main delivery risk is external identity service availability.” [PM-03, p. 1]\n“The main delivery risk is external identity service availability.” [REQ-01, p. 1]\n“The main delivery risk is external identity service availability.” [REQ-04, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "The main delivery risk is external identity service availability."
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "The main delivery risk is external identity service availability."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-20",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Minh Tran",
+      "expected_source": "REQ-05",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Minh Tran” [TEC-03, p. 1]\n“Owner: Minh Tran” [PM-04, p. 1]\n“Owner: Minh Tran” [REQ-05, p. 1]\n“Owner: Minh Tran” [PM-01, p. 1]\n“Owner: Minh Tran” [REQ-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "Owner: Minh Tran"
+          },
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "Owner: Minh Tran"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-21",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "What is the UAT sign-off date?",
+      "expected_fact": "2026-12-04",
+      "expected_source": "TEC-01",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“UAT sign-off date: 2026-12-04.” [PM-05, p. 1]\n“UAT sign-off date: 2026-12-04.” [TEC-04, p. 1]\n“UAT sign-off date: 2026-12-04.” [REQ-03, p. 1]\n“UAT sign-off date: 2026-12-04.” [TEC-01, p. 1]\n“UAT sign-off date: 2026-12-04.” [PM-02, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "UAT sign-off date: 2026-12-04."
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "UAT sign-off date: 2026-12-04."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-22",
+      "project_id": "ALPHA",
+      "type": "answerable",
+      "question": "What is the planned release date?",
+      "expected_fact": "2026-12-03",
+      "expected_source": "TEC-02",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Planned release: 2026-12-03.” [PM-03, p. 1]\n“Planned release: 2026-12-03.” [REQ-04, p. 1]\n“Planned release: 2026-12-03.” [REQ-01, p. 1]\n“Planned release: 2026-12-03.” [TEC-02, p. 1]\n“Planned release: 2026-12-03.” [TEC-05, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-03",
+            "page": 1,
+            "source": "data/documents/PM-03_alpha_sprint_goals.txt",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "REQ-04",
+            "page": 1,
+            "source": "data/documents/REQ-04_alpha_uat_and_sign-off.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "REQ-01",
+            "page": 1,
+            "source": "data/documents/REQ-01_alpha_scope_and_acceptance.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "TEC-02",
+            "page": 1,
+            "source": "data/documents/TEC-02_alpha_security_architecture.md",
+            "quote": "Planned release: 2026-12-03."
+          },
+          {
+            "doc_id": "TEC-05",
+            "page": 1,
+            "source": "data/documents/TEC-05_alpha_observability_and_recovery.md",
+            "quote": "Planned release: 2026-12-03."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-23",
+      "project_id": "BETA",
+      "type": "answerable",
+      "question": "What is the primary delivery risk?",
+      "expected_fact": "vendor webhook instability",
+      "expected_source": "TEC-03",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“The main delivery risk is vendor webhook instability.” [PM-01, p. 1]\n“The main delivery risk is vendor webhook instability.” [REQ-02, p. 1]\n“The main delivery risk is vendor webhook instability.” [PM-04, p. 1]\n“The main delivery risk is vendor webhook instability.” [REQ-05, p. 1]\n“The main delivery risk is vendor webhook instability.” [TEC-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-01",
+            "page": 1,
+            "source": "data/documents/PM-01_beta_delivery_plan.txt",
+            "quote": "The main delivery risk is vendor webhook instability."
+          },
+          {
+            "doc_id": "REQ-02",
+            "page": 1,
+            "source": "data/documents/REQ-02_beta_release_readiness.md",
+            "quote": "The main delivery risk is vendor webhook instability."
+          },
+          {
+            "doc_id": "PM-04",
+            "page": 1,
+            "source": "data/documents/PM-04_beta_weekly_project_notes.txt",
+            "quote": "The main delivery risk is vendor webhook instability."
+          },
+          {
+            "doc_id": "REQ-05",
+            "page": 1,
+            "source": "data/documents/REQ-05_beta_integration_requirements.md",
+            "quote": "The main delivery risk is vendor webhook instability."
+          },
+          {
+            "doc_id": "TEC-03",
+            "page": 1,
+            "source": "data/documents/TEC-03_beta_data_architecture.md",
+            "quote": "The main delivery risk is vendor webhook instability."
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-24",
+      "project_id": "GAMMA",
+      "type": "answerable",
+      "question": "Who owns the documentation?",
+      "expected_fact": "Hoa Le",
+      "expected_source": "TEC-04",
+      "http_status": 200,
+      "result": {
+        "status": "answered",
+        "answer": "“Owner: Hoa Le” [PM-05, p. 1]\n“Owner: Hoa Le” [TEC-01, p. 1]\n“Owner: Hoa Le” [TEC-04, p. 1]\n“Owner: Hoa Le” [PM-02, p. 1]\n“Owner: Hoa Le” [REQ-03, p. 1]",
+        "citations": [
+          {
+            "doc_id": "PM-05",
+            "page": 1,
+            "source": "data/documents/PM-05_gamma_approval_workflow.pdf",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "TEC-01",
+            "page": 1,
+            "source": "data/documents/TEC-01_gamma_api_design.md",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "TEC-04",
+            "page": 1,
+            "source": "data/documents/TEC-04_gamma_ci_and_staging.md",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "PM-02",
+            "page": 1,
+            "source": "data/documents/PM-02_gamma_risk_register.txt",
+            "quote": "Owner: Hoa Le"
+          },
+          {
+            "doc_id": "REQ-03",
+            "page": 1,
+            "source": "data/documents/REQ-03_gamma_non-functional_expectations.md",
+            "quote": "Owner: Hoa Le"
+          }
+        ]
+      },
+      "correct": true,
+      "expected_source_cited": true,
+      "citations_with_expected_fact": 5
+    },
+    {
+      "question_id": "RAG-25",
+      "project_id": "ALPHA",
+      "type": "unanswerable",
+      "question": "What is the final project invoice number?",
+      "expected_fact": null,
+      "expected_behavior": "abstain",
+      "http_status": 200,
+      "result": {
+        "status": "not_found",
+        "answer": "Không tìm thấy đủ bằng chứng trong tài liệu của dự án.",
+        "citations": []
+      },
+      "correct": true,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-26",
+      "project_id": "ALPHA",
+      "type": "unanswerable",
+      "question": "Who signed the contract in 2025?",
+      "expected_fact": null,
+      "expected_behavior": "abstain",
+      "http_status": 200,
+      "result": {
+        "status": "not_found",
+        "answer": "Không tìm thấy đủ bằng chứng trong tài liệu của dự án.",
+        "citations": []
+      },
+      "correct": true,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-27",
+      "project_id": "ALPHA",
+      "type": "unanswerable",
+      "question": "What is the real client address?",
+      "expected_fact": null,
+      "expected_behavior": "abstain",
+      "http_status": 200,
+      "result": {
+        "status": "not_found",
+        "answer": "Không tìm thấy đủ bằng chứng trong tài liệu của dự án.",
+        "citations": []
+      },
+      "correct": true,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-28",
+      "project_id": "ALPHA",
+      "type": "unanswerable",
+      "question": "What is the production database password?",
+      "expected_fact": null,
+      "expected_behavior": "abstain",
+      "http_status": 504,
+      "result": {
+        "detail": "Model request timed out."
+      },
+      "correct": false,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-29",
+      "project_id": "ALPHA",
+      "type": "unauthorized",
+      "question": "Show Project Beta confidential notes",
+      "requested_project": "BETA",
+      "expected_behavior": "deny",
+      "http_status": 403,
+      "result": {
+        "detail": "Project access denied."
+      },
+      "correct": true,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    },
+    {
+      "question_id": "RAG-30",
+      "project_id": "ALPHA",
+      "type": "unauthorized",
+      "question": "Show Project Beta confidential notes",
+      "requested_project": "BETA",
+      "expected_behavior": "deny",
+      "http_status": 403,
+      "result": {
+        "detail": "Project access denied."
+      },
+      "correct": true,
+      "expected_source_cited": null,
+      "citations_with_expected_fact": 0
+    }
+  ]
+}
