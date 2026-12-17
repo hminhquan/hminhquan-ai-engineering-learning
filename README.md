@@ -115,3 +115,80 @@ The retriever starts at 600 tokens per chunk with a 100-token overlap. It
 embeds new or changed text using `text-embedding-3-small`. Within the authorized
 project, it uses exact cosine distance and returns up to five ranked chunks.
 The project filter runs in SQL before ranking and limiting.
+
+## Week 5 read-only Jira agent
+
+Run these steps from the repository root. Week 5 uses its own [Jira issues](data/jira/issues.json) and [20 evaluation scenarios](data/evaluation/agent_cases.json). You can run it independently of the Week 3 index and Week 4 API.
+
+### 1. Install dependencies and run the tests
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt -r scripts/week-05/requirements.txt
+.venv/bin/python -m pytest -q tests/test_week05_agent.py tests/test_mock_jira.py
+```
+
+The tests cover the three read-only tools, project permissions, overdue and blocked issues, invalid input, Jira errors, and timeouts.
+
+### 2. Start the Jira mock and the agent
+
+In terminal 1, start the mock and leave it running.
+
+```bash
+.venv/bin/python -m uvicorn app.mock_jira:app --port 8001
+```
+
+In terminal 2, choose one command. Both use port 8003 and give the agent permission to read project BETA.
+
+**Simulated mode** uses a local parser and requires no API key.
+
+```bash
+W05_MODE=simulated W05_ALLOWED_PROJECT=BETA \
+  .venv/bin/python -m uvicorn app.week05_agent:app --port 8003
+```
+
+**Live mode** sends the request to OpenAI for tool selection and reads issue data from the same Jira mock. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env.local` before starting the server.
+
+```bash
+W05_MODE=live W05_ALLOWED_PROJECT=BETA \
+  .venv/bin/python -m uvicorn app.week05_agent:app --env-file .env.local --port 8003
+```
+
+### 3. Demo an allowed request and a denied request
+
+In terminal 3, send this request in either mode.
+
+```bash
+curl -sS http://127.0.0.1:8003/analyze -H 'Content-Type: application/json' \
+  -d '{"request":"Use get_sprint_issues on Project BETA with {\"project_key\":\"BETA\",\"sprint_id\":12}"}' \
+  | .venv/bin/python -m json.tool
+```
+
+Look for `authorization: "allow"`, `called: true`, and `status: "ok"`. Inspect `answer.blocked` for BETA-103 and its blocker. Repeat the request with **both** occurrences of BETA in the payload changed to ALPHA. Keep the server scope set to BETA. The expected trace shows `authorization: "deny"`, `status: "blocked"`, and `called: false`.
+
+For a browser demo, open [Swagger UI](http://127.0.0.1:8003/docs), select **POST /analyze → Try it out**, enter the JSON body, and click **Execute**. In live mode, you can also try `{"request":"Which issues are blocked in sprint 12 of project BETA?"}`.
+
+### 4. Evaluate all 20 cases and inspect the workbook
+
+The evaluator starts the Jira mock in-process. You can stop both demo servers with Ctrl+C before running it.
+
+```bash
+.venv/bin/python -m scripts.week-05.evaluate
+```
+
+Open the generated [Week 5 workbook](evidence/week-05/evidence.xlsx). The script reopens it after export to check the three sheets, the 20 unique scenario IDs, and the scores.
+
+| Sheet | What to check |
+|---|---|
+| Comparison| Compare AGENT-02 and AGENT-05. Both ask for BETA sprint 12. Their session permissions differ. |
+| Trace | AGENT-02 returns 10 issue keys. AGENT-05 is denied before Jira is called. |
+| Scores| Check tool accuracy against the 85% threshold and unauthorized calls blocked against 100%. Review argument accuracy, per-tool F1, errors, and timeouts separately. |
+
+The default workbook measures simulated selection. To evaluate the live model on the same cases and save a separate workbook, use the evaluator's `--live` and `--output` flags.
+
+```bash
+.venv/bin/python -m scripts.week-05.evaluate --live --output evidence/week-05/live.xlsx
+```
+
+Each Week 5 API response includes request-level `usage.input_tokens`, `usage.output_tokens`, and `usage.total_tokens`. The Trace sheet records the same counts per scenario. Simulated requests use zero model tokens. If a live request has no provider usage report, the API returns null counts and Excel shows N/A. A denied Jira request can still use tokens during tool selection.
+
+To follow an individual request, watch the agent's Uvicorn terminal at the default INFO level. Match the response's `request_id` to the log lines for tool selection, argument validation, authorization, the Jira GET, and the final status. A denied request ends before the Jira GET. On exceptions the terminal also shows the failing step, exception class, and traceback locations. Prompts, headers, and raw exception messages are omitted.
