@@ -72,4 +72,18 @@ Run the API tests and capture live predictions for the 20 labeled synthetic case
 .venv/bin/python scripts/week-02/evaluate_meetings.py
 ```
 
-The evaluation script writes `evidence/week-02/predictions.json`. Use a separate output path with `--output` to keep an existing run.
+The evaluation script writes `evidence/week-02/predictions.json` and
+`evidence/week-02/meeting-notes-results.xlsx`. Use `--output` and
+`--excel-output` to save a new run separately. An existing workbook may
+contain manual scores, so choose a new path if it already exists.
+
+To export saved predictions without calling the API:
+
+```bash
+.venv/bin/python scripts/week-02/evaluate_meetings.py \
+  --from-json evidence/week-02/predictions.json \
+  --excel-output evidence/week-02/meeting-notes-results-review.xlsx
+```
+
+Enter the number of matching items in the workbook's **TP (nhập)** column.
+The **Điểm** sheet calculates Precision, Recall, and F1 for reviewed rows.
