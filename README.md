@@ -1,7 +1,7 @@
 # AI Engineering Fast-Track V12 – Member Starter Kit
 
 Companion to `TMA_AI_Engineering_Fast_Track_Member_Package_v12_Self_Learning_Ready.pptx`.
-This kit provides **real synthetic fixtures and reusable local tools**; it intentionally does **not** include completed assignment solutions.
+This repository combines the starter fixtures with weekly assignment implementations.
 
 ## Quick start (macOS / Linux / Windows PowerShell equivalent)
 1. Install **Python 3.11+**, Git and Docker; use an isolated training environment.
@@ -192,3 +192,28 @@ The default workbook measures simulated selection. To evaluate the live model on
 Each Week 5 API response includes request-level `usage.input_tokens`, `usage.output_tokens`, and `usage.total_tokens`. The Trace sheet records the same counts per scenario. Simulated requests use zero model tokens. If a live request has no provider usage report, the API returns null counts and Excel shows N/A. A denied Jira request can still use tokens during tool selection.
 
 To follow an individual request, watch the agent's Uvicorn terminal at the default INFO level. Match the response's `request_id` to the log lines for tool selection, argument validation, authorization, the Jira GET, and the final status. A denied request ends before the Jira GET. On exceptions the terminal also shows the failing step, exception class, and traceback locations. Prompts, headers, and raw exception messages are omitted.
+
+## Week 6 — weekly reports and PM approval
+
+Run from the repository root with Python 3.11+ in Bash. The local training API uses a
+server-configured PM credential for ALPHA. Keep it on loopback. No model key or Docker
+is needed. The shared Week 3 tokenizer may download its vocabulary on first import.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pytest -q tests/test_week06.py
+export W06_PM=$(openssl rand -hex 24)
+.venv/bin/python -m uvicorn app.week06:create_app --factory --port 8060 &
+server=$!
+# Wait for "Application startup complete" in this shell.
+.venv/bin/python -m scripts.week-06.demo
+.venv/bin/python -m scripts.week-06.demo --approve
+.venv/bin/python -m scripts.week-06.evaluate
+.venv/bin/python -m scripts.week-06.evaluate --output /tmp/week06.xlsx
+kill "$server"
+```
+
+The evaluator runs in-process and works with the server stopped. Each execution adds
+fresh reports to the local ignored SQLite file and replaces the selected workbook.
+See the [walkthrough](step-by-step-week-06.md) and [submission](evidence/week-06/submission.md).
