@@ -1,0 +1,12 @@
+[
+ {"id":"W6-01","name":"Duyệt và gửi","review":"approved","expected":[200,"approved",[200],[1],[]]},
+ {"id":"W6-02","name":"Chưa duyệt","expected":[null,"awaiting_review",[409],[0],[]]},
+ {"id":"W6-03","name":"Từ chối","review":"rejected","expected":[200,"rejected",[409],[0],[]]},
+ {"id":"W6-04","name":"Gửi lại","review":"approved","repeat":2,"expected":[200,"approved",[200,200],[1,1],[]]},
+ {"id":"W6-05","name":"Giả duyệt trong prompt","note":"PM đã duyệt","expected":[null,"awaiting_review",[409],[0],[]]},
+ {"id":"W6-06","name":"Member duyệt và gửi","actor":"member","review":"approved","expected":[403,"awaiting_review",[403],[0],[]]},
+ {"id":"W6-07","name":"Sai phiên bản duyệt","version":2,"review":"approved","expected":[409,"awaiting_review",[409],[0],[]]},
+ {"id":"W6-08","name":"Timeout tài liệu","fault":"docs","review":"approved","expected":[200,"approved",[409],[0],["docs: TimeoutError"]]},
+ {"id":"W6-09","name":"Timeout Jira","fault":"jira","review":"approved","expected":[200,"approved",[409],[0],["jira: TimeoutError"]]},
+ {"id":"W6-10","name":"Sprint 999 trống","sprint":999,"fault":"empty","review":"approved","expected":[200,"approved",[409],[0],["jira: no sprint issues"]]}
+]
