@@ -3,12 +3,10 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/infra/terraform/bootstrap/.terraform" />
+      <excludeFolder url="file://$MODULE_DIR$/infra/terraform/staging/.terraform" />
     </content>
     <orderEntry type="jdk" jdkName="~/RnD/Fast-track-AI-Engineering/hminhquan-ai-engineering-learning/.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
-  <component name="PackageRequirementsSettings" />
-  <component name="PyDocumentationSettings" />
-  <component name="ReSTService" />
-  <component name="TestRunnerService" />
 </module>

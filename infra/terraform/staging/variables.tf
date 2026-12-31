@@ -16,3 +16,9 @@ variable "settings" {
   ephemeral = true
 }
 variable "revision" { default = 1 }
+
+variable "reserve_concurrency" {
+  type        = bool
+  description = "Enable only when at least 107 unreserved Lambda executions are available before initial deployment."
+  default     = false
+}

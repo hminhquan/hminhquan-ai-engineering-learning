@@ -165,6 +165,7 @@ def migrate(master=None):
         db.execute(Path(__file__).with_name("schema.sql").read_text())
         if master:
             db.execute("""DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='mvp') THEN CREATE ROLE mvp LOGIN; END IF; END $$;
+   ALTER ROLE mvp CONNECTION LIMIT 4;
    GRANT rds_iam TO mvp;
    GRANT SELECT,INSERT,UPDATE ON w7_chunks,w7_reports TO mvp;
    GRANT SELECT,INSERT ON w7_events,w7_inbox TO mvp;

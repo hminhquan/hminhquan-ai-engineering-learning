@@ -104,7 +104,7 @@ resource "aws_lambda_function" "fn" {
   image_uri                      = "${data.aws_ecr_repository.image.repository_url}@${data.aws_ecr_image.release.image_digest}"
   memory_size                    = 1024
   timeout                        = each.key == "data" ? 7 : 26
-  reserved_concurrent_executions = each.key == "data" ? 4 : 3
+  reserved_concurrent_executions = var.reserve_concurrency ? (each.key == "data" ? 4 : 3) : -1
   image_config { command = [each.key == "data" ? "app.w07.data.handler" : "app.w07.api.handler"] }
   environment {
     variables = merge({ ENV = "staging" }, each.key == "data" ? { DB_HOST = aws_db_instance.db.address } : { PARAM = aws_ssm_parameter.config.name, DATA_FUNCTION = local.names.data })

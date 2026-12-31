@@ -13,7 +13,7 @@ Keep TF_LOG and shell tracing disabled. Work from the repository root.
 ```bash
 export AWS_REGION=ap-southeast-1 AWS_DEFAULT_REGION=ap-southeast-1
 aws sts get-caller-identity
-aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class db.t4g.small --query 'OrderableDBInstanceOptions[?starts_with(EngineVersion, `16.`) && IAMDatabaseAuthenticationEnabled].EngineVersion'
+aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class db.t4g.small --query 'OrderableDBInstanceOptions[?starts_with(EngineVersion, `16.`) && SupportsIAMDatabaseAuthentication].EngineVersion'
 terraform fmt -check -recursive infra/terraform
 B=infra/terraform/bootstrap
 S=infra/terraform/staging
@@ -27,8 +27,13 @@ bucket=$(terraform -chdir="$B" output -raw bucket)
 repo=$(terraform -chdir="$B" output -raw repository)
 ```
 
-Stop if the RDS query returns no matching minor, or if Lambda concurrency
-cannot reserve seven executions while preserving the unreserved allocation.
+Stop if the RDS query returns no matching minor. Check available concurrency
+with `aws lambda get-account-settings --query AccountLimit`. Singapore currently
+has ten shared executions. Leave reserve_concurrency false for this account.
+The API stage limits bursts to five and the database login allows four sessions.
+Under load a request can still be throttled or receive HTTP 503. If at least
+107 unreserved executions become available, enable reserve_concurrency in
+both initial and subsequent plans to allocate three app and four data slots.
 Check pgvector support for the specific minor. Import an existing GitHub
 OIDC provider into bootstrap state before applying if the account already
 has one. Check the repository subject before use. Keep bootstrap state
