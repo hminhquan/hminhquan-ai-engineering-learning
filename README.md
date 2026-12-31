@@ -217,3 +217,90 @@ kill "$server"
 The evaluator runs in-process and works with the server stopped. Each execution adds
 fresh reports to the local ignored SQLite file and replaces the selected workbook.
 See the [walkthrough](step-by-step-week-06.md) and [submission](evidence/week-06/submission.md).
+
+## Week 7 — secured MVP and AWS staging
+
+Slide 34 requires a repeatable staging release, latency, model usage and cost,
+tool traces, authorization, input validation and adversarial regression tests.
+Slide 35 suggests technologies. The two Lambdas, private RDS, Terraform, OIDC,
+Excel and the NAT-free design are additional delivery requirements.
+
+HTTP API → FastAPI/Mangum application Lambda → synchronous private data Lambda
+→ PostgreSQL 16 with pgvector. Only the first function contacts SSM, OpenAI and
+the Lambda API. Both use one image pinned by digest. The private function
+generates an IAM DB token locally, validates the regional RDS CA and reuses a
+connection. There is no public database, NAT, gateway to the VPC or DB password
+in the application. The Jira fixture runs in-process, including on Lambda.
+
+### Run locally
+
+Use Python 3.13, Docker with Compose v2 and a clean synthetic database. Run
+from the repository root. Keep the same exported values in the terminal used
+for the client. Do not overwrite existing dotenv files.
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+export W07_MEMBER=$(openssl rand -hex 32) W07_PM=$(openssl rand -hex 32)
+docker compose up --build
+```
+
+For a second terminal, use a shared private, ignored .env with those two
+values or start Compose detached with `docker compose up --build -d` in the
+first terminal. The app runs idempotent schema setup at startup. Jira on
+127.0.0.1:8001 is an independent teaching mock without production auth.
+
+```bash
+export W07_DSN=postgresql://training:training@127.0.0.1:5432/aibootcamp
+.venv/bin/python -m pytest -q
+.venv/bin/python -m scripts.week-07.demo
+.venv/bin/python -m scripts.week-07.evaluate
+W07_URL=http://127.0.0.1:8000 .venv/bin/python -m scripts.week-07.evaluate --output /tmp/w07.xlsx
+```
+
+Without W07_URL, the runner uses FastAPI TestClient, a direct adapter and
+W07_DSN. It creates temporary bearer values if missing. With W07_URL, supply
+the deployed member and PM tokens. Each run upserts synthetic documents and
+creates two test reports. Use an authorized isolated environment. The output
+is [evidence.xlsx](evidence/week-07/evidence.xlsx). Empty usage and cost
+cells mean unavailable. The HTTP runner exits nonzero on failed cases.
+Repository scan, pytest, Terraform and container checks are separate CI gates.
+
+For a standalone server after starting just the db service, run
+`.venv/bin/python -c 'from app.w07.data import migrate; migrate()'`, then
+`.venv/bin/python -m uvicorn app.w07.api:app --no-access-log`.
+Set W07_KEY and W07_MODEL together for live OpenAI requests and re-run ingest.
+With no key, local feature hashing and exact line extraction support offline
+regression. The live-only /meeting endpoint uses Week 2 structured output.
+No real Jira mutation or mail is sent. Delivery means a committed inbox row.
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS -X POST -H "Authorization: Bearer $W07_PM" http://127.0.0.1:8000/ingest
+curl -fsS -H "Authorization: Bearer $W07_MEMBER" -H 'Content-Type: application/json' -d '{"project":"ALPHA","question":"UAT sign-off date"}' http://127.0.0.1:8000/ask
+```
+
+Only /health is public. ALPHA members can read, ask and analyze. The PM can
+also ingest, generate, review and send. Optional W07_OTHER maps to a BETA PM.
+F01 uses Week 3 chunks and Week 4 grounded citations. F02 uses Week 5 Jira
+validation and blocker rules. F03 invokes the Week 6 report builder. F04
+locks immutable versioned reports for PM review, audit and idempotent delivery.
+To import trusted historical fixtures locally, run
+`.venv/bin/python -m scripts.week-07.import_sqlite .week06.sqlite`.
+Matching report IDs are skipped. Import into an empty target first and compare
+the counts. No SQLite file is included in the deployment.
+
+### Release and operations
+
+See [the Terraform runbook](infra/terraform/README.md) for prerequisites,
+S3 locking, OIDC, initial ECR publication, AWS deployment, rollback and
+cleanup. CI tests the exact image used by CD. Require environment reviewers
+and protected branches. Resolve failed tests and findings before releasing.
+For a direct Docker check use `docker build --provenance=false --platform linux/amd64 -t w07 .`
+and `bash scripts/week-07/smoke.sh` with curl and jq. Stop local services with
+`docker compose down` to retain the volume.
+
+Use the x-trace-id header in both CloudWatch groups. See
+[queries and demo](step-by-step-week-07.md), [security report](evidence/week-07/security-report.md),
+[cost assumptions](evidence/week-07/aws-cost-estimation.md) and
+[acceptance record](evidence/week-07/submission.md).

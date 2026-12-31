@@ -1,0 +1,2 @@
+# digest = "sha256:<64 hex digits from ECR>"
+revision = 1

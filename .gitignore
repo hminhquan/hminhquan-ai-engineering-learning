@@ -4,3 +4,13 @@
 __pycache__/
 
 /.week06*.sqlite*
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+.env.*
+!.env.example
+.ruff_cache/
+
+*.tfvars.json
+*.tfplan.*

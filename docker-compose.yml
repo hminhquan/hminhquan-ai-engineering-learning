@@ -9,5 +9,29 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U training -d aibootcamp"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      W07_DSN: postgresql://training:training@db:5432/aibootcamp
+      W07_MEMBER: ${W07_MEMBER:?set W07_MEMBER}
+      W07_PM: ${W07_PM:?set W07_PM}
+      W07_KEY: ${W07_KEY:-}
+      W07_MODEL: ${W07_MODEL:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["python -c 'from app.w07.data import migrate; migrate()' && exec python -m uvicorn app.w07.api:app --host 0.0.0.0 --no-access-log"]
+    ports: ["127.0.0.1:8000:8000"]
+  jira:
+    build: .
+    entrypoint: ["python", "-m", "uvicorn", "app.mock_jira:app", "--host", "0.0.0.0", "--port", "8001"]
+    command: []
+    ports: ["127.0.0.1:8001:8001"]
 volumes:
   pgdata:
