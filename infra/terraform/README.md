@@ -3,7 +3,11 @@
 **Authorization required.** The commands below that write AWS resources,
 publish an image or change IAM require explicit approval. Use an isolated
 account and temporary SSO credentials. Confirm account, budget, service quotas
-and a clean CI run. No public deployment has been performed.
+and a clean CI run. The first Singapore staging deployment was verified on
+31 December 2026 using local Terraform and the image from
+[CI run 52917892372](https://github.com/hminhquan/hminhquan-ai-engineering-learning/actions/runs/52917892372).
+For the existing environment, inspect the current state before reusing any
+bootstrap commands. See [CI and staging verification](../../README.md#github-actions-ci).
 
 Use Terraform 1.11.4, AWS CLI v2, GitHub CLI, jq, Python 3.13 and Docker.
 Keep TF_LOG and shell tracing disabled. Work from the repository root.
@@ -95,11 +99,19 @@ The import generates correlation IDs for historical events without traces.
 
 ## 3. Subsequent GitHub releases
 
-Push both workflows together on week-07/LLMops-security-staging. CI calls the reusable release workflow from that same commit only after all three jobs succeed. Require branch review and
-protect workflow changes. Set environment staging with mandatory independent
-reviewers, prevent self-review and restrict deployment refs to the protected
-week-07/LLMops-security-staging branch. Leave repository variable STAGING_ENABLED unset for the first CI-only run. After initial provisioning, approval controls and secret rotation are verified, set STAGING_ENABLED to true for subsequent trusted pushes. Set environment variables STATE_BUCKET
-and STAGING_ROLE from bootstrap outputs, and secrets DB_MASTER and RUNTIME_JSON.
+**Current status** — Keep repository variable `STAGING_ENABLED=false`.
+Credentials remain local and in AWS. The GitHub staging environment has
+no deployment secrets. The initial deployment used network tags and Lambda
+permissions boundaries missing from commit f9731a4.
+Reconcile the deployment branch with the live configuration before release.
+
+The [CI workflow](../../.github/workflows/ci.yml) can call the reusable
+[release workflow](../../.github/workflows/deploy-staging.yml) after all
+three jobs succeed on a trusted Week 7 push. It requires the repository
+flag to be true, independent environment approval, variables `STATE_BUCKET`
+and `STAGING_ROLE`, and secrets `DB_MASTER` and `RUNTIME_JSON`. The current
+secret handling decision keeps this path disabled. Protect workflow changes,
+prevent self-review and restrict deployments to `week-07/LLMops-security-staging`.
 Do not configure AWS access keys. Keep a separate admin identity for foundation
 changes. The CD role can publish and update existing function code but cannot
 provision the VPC, database or IAM roles. Review inherited IAM grants to exclude

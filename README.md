@@ -290,17 +290,190 @@ To import trusted historical fixtures locally, run
 Matching report IDs are skipped. Import into an empty target first and compare
 the counts. No SQLite file is included in the deployment.
 
-### Release and operations
+### GitHub Actions CI
 
-See [the Terraform runbook](infra/terraform/README.md) for prerequisites,
-S3 locking, OIDC, initial ECR publication, AWS deployment, rollback and
-cleanup. CI tests the exact image used by CD. Require environment reviewers
-and protected branches. Resolve failed tests and findings before releasing.
-For a direct Docker check use `docker build --provenance=false --platform linux/amd64 -t w07 .`
-and `bash scripts/week-07/smoke.sh` with curl and jq. Stop local services with
-`docker compose down` to retain the volume.
+**Verified on 31 December 2026.** [Run 52917892372](https://github.com/hminhquan/hminhquan-ai-engineering-learning/actions/runs/52917892372)
+passed for [commit f9731a4](https://github.com/hminhquan/hminhquan-ai-engineering-learning/commit/f9731a421a1e92a24edbb9b178c5022992deef8f).
+Pytest passed all 74 tests with two warnings. The HTTP evaluation passed
+16/16 functional checks and 10/10 security cases. Both Lambda container
+smoke tests passed. **Automated CD is disabled.** The first staging deployment
+used local Terraform and the image built by this CI run.
 
-Use the x-trace-id header in both CloudWatch groups. See
-[queries and demo](step-by-step-week-07.md), [security report](evidence/week-07/security-report.md),
-[cost assumptions](evidence/week-07/aws-cost-estimation.md) and
-[acceptance record](evidence/week-07/submission.md).
+[Week 7 CI](.github/workflows/ci.yml) runs on pull requests and pushes to
+`week-07/LLMops-security-staging`. It has no manual dispatch trigger. Three
+jobs run in parallel on Ubuntu. A failure in any job blocks release.
+
+| Job | Checks in execution order | Evidence |
+| --- | --- | --- |
+| `tests` | Python 3.13 and PostgreSQL 16 with pgvector, Ruff lint and format, HTTP evaluation, workbook upload, full pytest suite, pip-audit | `sanitized/evidence.xlsx` and job logs |
+| `infrastructure` | Terraform 1.11.4 format, backend-disabled initialization and validation of both roots, Trivy configuration scan, Gitleaks with full checkout history | Terraform and scanner logs |
+| `image` | Build one Linux AMD64 Lambda image, scan with Trivy, invoke both handlers using the [smoke script](scripts/week-07/smoke.sh) | On push, `tested-image/image.tar` retained for two days |
+
+Trivy blocks **CRITICAL** findings. Review lower severities separately.
+The test job attempts the workbook upload, pytest and pip-audit even after
+an earlier step fails. An uploaded workbook alone does not prove CI passed.
+
+```mermaid
+flowchart LR
+  Event[PR or Week 7 push] --> Tests[Tests and evaluation]
+  Event --> Infra[Terraform and scans]
+  Event --> Image[Build, scan and smoke]
+  Tests --> Gate{All three passed?}
+  Infra --> Gate
+  Image --> Gate
+  Gate -->|No| Stop[Release blocked]
+  Gate -->|Yes| Eligible{Week 7 push and CD enabled?}
+  Eligible -->|No| Done[CI only]
+  Eligible -->|Yes| Review[Staging approval]
+  Review --> OIDC[OIDC and ECR] --> Apply[Terraform] --> Verify[Migration, smoke and traces]
+```
+
+#### Inspect a run and download Excel evidence
+
+1. Open [Actions → Week 7 CI](https://github.com/hminhquan/hminhquan-ai-engineering-learning/actions/workflows/ci.yml).
+   Select the run for the intended branch and verify its commit SHA and event.
+2. Expand each job. In `tests`, inspect the evaluation output for SEC-01
+   through SEC-10 and the pytest summary for regressions.
+3. On the run summary, download **Artifacts → sanitized**, extract the ZIP
+   and open `evidence.xlsx`. Check **Tổng quan**, then filter **Security**
+   and **Functional** by status. The workbook is generated before CI finishes,
+   so use the run conclusion for pipeline status.
+4. For a release, confirm the same successful push run also produced
+   **tested-image**. Never substitute an image from a PR or a different SHA.
+
+With an authenticated GitHub CLI, run these commands from the repository root.
+The example selects the recorded run. Replace the ID for a newer run.
+
+```bash
+gh run list --branch week-07/LLMops-security-staging --limit 10
+RUN=52917892372
+gh run view "$RUN" --json headSha,event,conclusion,url
+gh run view "$RUN" --log-failed
+gh run download "$RUN" -n sanitized -D "evidence/week-07/run-$RUN"
+```
+
+For an active run, use `gh run watch "$RUN" --exit-status`. If an artifact has
+expired, rerun CI for the reviewed commit and inspect the new run.
+
+#### Reproduce CI checks locally
+
+Complete the Python and Compose setup above. Use an isolated local database.
+The following Bash commands clear the remote target and live model settings
+inside a subshell. They leave the staging environment unchanged.
+
+```bash
+(
+  set -e
+  unset W07_URL W07_KEY W07_MODEL PARAM DATA_FUNCTION DB_HOST
+  export W07_DSN=postgresql://training:training@127.0.0.1:5432/aibootcamp
+  docker compose up -d --wait db
+  .venv/bin/python -m pip install ruff==0.17.8 pip-audit
+  .venv/bin/ruff check app/w07 scripts/week-07 tests/test_week07.py
+  .venv/bin/ruff format --check app/w07 scripts/week-07 tests/test_week07.py
+  .venv/bin/python -m scripts.week-07.evaluate --output /tmp/week07-ci.xlsx
+  .venv/bin/python -m pytest -q
+  .venv/bin/pip-audit -r requirements.txt
+)
+```
+
+Use Terraform, Gitleaks, Trivy, Docker, curl and jq for the remaining checks.
+A temporary Terraform data directory keeps these checks separate from any
+initialized staging backend. No AWS credentials or apply are required.
+
+```bash
+(
+  set -e
+  terraform fmt -check -recursive infra/terraform
+  for root in infra/terraform/{bootstrap,staging}; do
+    export TF_DATA_DIR="$(mktemp -d)"
+    terraform -chdir="$root" init -backend=false -lockfile=readonly
+    terraform -chdir="$root" validate
+  done
+  trivy config --severity CRITICAL --exit-code 1 infra
+  gitleaks git --redact=100
+  docker build --platform linux/amd64 --provenance=false -t w07 .
+  trivy image --severity CRITICAL --exit-code 1 w07
+  bash scripts/week-07/smoke.sh
+)
+```
+
+### CD and AWS staging
+
+The [reusable staging workflow](.github/workflows/deploy-staging.yml) runs
+only for a successful push to the Week 7 branch in the original repository
+when the repository variable `STAGING_ENABLED` equals `true`. Pull requests
+cannot deploy. The current setting is `false`. Keep credentials on the
+operator's machine and in AWS. GitHub staging has no deployment secrets.
+
+| Release control | Behavior when configured |
+| --- | --- |
+| Environment | The `staging` environment restricts deployment branches and requires independent approval before OIDC and planning. Self-approval is blocked. |
+| Configuration | `STAGING_ROLE` and `STATE_BUCKET` identify the OIDC role and S3 backend. The current workflow also expects `DB_MASTER` and `RUNTIME_JSON`. Keep CD off until an approved credential strategy is in place. |
+| Image | Download the same run's tested image, assume the AWS role via OIDC, publish the commit SHA tag to ECR, compare image IDs and resolve the immutable digest. |
+| Terraform | Lock the encrypted S3 state and reject plans containing creates, deletes or updates outside Lambda functions. Initial provisioning and infrastructure changes require separate administrator review. |
+| Verification | Run [release.py](scripts/week-07/release.py) to migrate, ingest synthetic fixtures, test the API and find the same readiness trace in both Lambda log groups. |
+
+The original CI commit predates the network tags and Lambda permissions
+boundaries used during provisioning. Reconcile those Terraform changes with
+the deployment branch before any automated release. See the
+[Terraform runbook](infra/terraform/README.md) for bootstrap, rollback and cleanup.
+
+#### Verify staging and trace a request
+
+The Singapore deployment passed 16 functional checks and 10 safety cases
+on 31 December 2026 using the mock model and private RDS PostgreSQL 16.16.
+[Health](https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com/health)
+is public. An anonymous readiness request should return 401.
+
+```bash
+W07_URL=https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com
+curl -fsS "$W07_URL/health"
+curl -sS -o /dev/null -w '%{http_code}\n' "$W07_URL/ready"
+```
+
+For an authorized demo on the original deployment machine, the following
+command reads the local tokens without displaying them. It upserts fixtures,
+creates two synthetic reports and records one mock delivery.
+
+```bash
+(
+  set +x
+  set -e
+  export W07_URL=https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com
+  runtime="$HOME/.config/ai-mvp-staging/runtime.json"
+  W07_MEMBER=$(jq -er .member "$runtime")
+  W07_PM=$(jq -er .pm "$runtime")
+  export W07_MEMBER W07_PM
+  .venv/bin/python -m scripts.week-07.evaluate --output /tmp/week07-staging.xlsx
+)
+```
+
+Copy the trace ID for `ready` from the terminal or **Telemetry** sheet.
+In [CloudWatch Logs Insights](https://ap-southeast-1.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-1#logsV2:logs-insights),
+select `/aws/lambda/ai-mvp-application-staging` and
+`/aws/lambda/ai-mvp-data-access-staging`. Set the time range to include the
+run and replace the placeholder below. Logs are retained for seven days.
+
+```text
+fields @timestamp, function, feature, tool, status, latency_ms
+| filter trace_id = "REPLACE_WITH_TRACE_ID"
+| sort @timestamp asc
+```
+
+Expect an application HTTP event and a data `health_check` event. Requests
+denied before database access can appear only in the application group.
+
+#### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Database tests skip or fail | Check `W07_DSN`, database health and the vector extension. Clear `W07_URL` before local evaluation. |
+| Security case passes with HTTP 403, 409 or 504 | Compare expected behavior and side effects. SEC-06 requires 409 and zero deliveries. SEC-08 expects a controlled timeout. |
+| CI is green and staging is skipped | Check the event, branch and `STAGING_ENABLED`. This is the expected result while CD is disabled. |
+| Release waits for approval or fails configuration checks | Verify the independent reviewer, environment variables and approved credential setup. Never print secret values. |
+| Terraform rejects a release plan | Review the infrastructure changes separately. Preserve the state lock and plan guard. |
+| Smoke tests fail after apply | Inspect both log groups, then follow the [rollback procedure](infra/terraform/README.md#4-rollback-and-cleanup) with a retained compatible digest. |
+
+See the [Vietnamese demo guide](step-by-step-week-07.md),
+[security report](evidence/week-07/security-report.md) and
+[cost assumptions](evidence/week-07/aws-cost-estimation.md).

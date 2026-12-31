@@ -9,10 +9,12 @@ locals {
   account = data.aws_caller_identity.me.account_id
 }
 resource "aws_vpc" "main" {
+  tags                 = { Deployment = "ai-mvp-staging" }
   cidr_block           = "10.71.0.0/16"
   enable_dns_hostnames = true
 }
 resource "aws_subnet" "private" {
+  tags                    = { Deployment = "ai-mvp-staging" }
   count                   = 2
   vpc_id                  = aws_vpc.main.id
   availability_zone       = ["ap-southeast-1a", "ap-southeast-1b"][count.index]
@@ -20,6 +22,7 @@ resource "aws_subnet" "private" {
   map_public_ip_on_launch = false
 }
 resource "aws_security_group" "sg" {
+  tags        = { Deployment = "ai-mvp-staging" }
   for_each    = toset(["db", "data"])
   name        = "mvp-staging-${each.key}"
   description = "Isolated staging ${each.key}"
@@ -79,9 +82,10 @@ resource "aws_cloudwatch_log_group" "logs" {
   retention_in_days = 7
 }
 resource "aws_iam_role" "runtime" {
-  for_each           = local.names
-  name               = each.value
-  assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
+  for_each             = local.names
+  name                 = each.value
+  permissions_boundary = "arn:aws:iam::${local.account}:policy/AI-MVP-Staging-${title(each.key)}Boundary"
+  assume_role_policy   = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
 resource "aws_iam_role_policy" "runtime" {
   for_each = local.names
