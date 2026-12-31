@@ -4,6 +4,7 @@ import logging
 import os
 import sqlite3
 from contextlib import closing
+from datetime import date
 from typing import Literal
 from uuid import uuid4
 
@@ -14,7 +15,9 @@ from pydantic import Field
 from app.mock_jira import get_sprint_issues
 from app.services.rag import Citation
 from app.services.retrieval import ROOT, extract_pages
-from app.week05_agent import Issue, REFERENCE, SprintArgs, StrictInput, evidence
+from app.week05_agent import Issue, SprintArgs, StrictInput, evidence
+
+REFERENCE = date(2026, 12, 17)
 
 log = logging.getLogger("uvicorn.error.week06")
 ROLES = {"pm": ("PM", "ALPHA"), "member": ("member", "ALPHA"), "other": ("PM", "BETA")}

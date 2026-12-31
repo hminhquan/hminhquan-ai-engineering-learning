@@ -25,7 +25,7 @@ from app import mock_jira, week06
 from app.schemas import MeetingAnalysis
 from app.services import llm, rag, retrieval
 from app.w07 import data
-from app.week05_agent import REFERENCE, Issue, SprintArgs, StrictInput, evidence
+from app.week05_agent import Issue, SprintArgs, StrictInput, evidence
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 config = Config(connect_timeout=1, read_timeout=5, retries={"total_max_attempts": 1})
@@ -396,7 +396,7 @@ def jira(q: Jira, r: Request):
         return mock_jira.get_sprint_issues(q.project_key, q.sprint_id, s.project)
 
     rows = tool(s, "get_sprint_issues", read)
-    return evidence([Issue.model_validate(i) for i in rows], REFERENCE)
+    return evidence([Issue.model_validate(i) for i in rows], week06.REFERENCE)
 
 
 @app.post("/reports")
