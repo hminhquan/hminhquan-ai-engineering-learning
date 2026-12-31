@@ -296,7 +296,7 @@ the counts. No SQLite file is included in the deployment.
 passed for [commit f9731a4](https://github.com/hminhquan/hminhquan-ai-engineering-learning/commit/f9731a421a1e92a24edbb9b178c5022992deef8f).
 Pytest passed all 74 tests with two warnings. The HTTP evaluation passed
 16/16 functional checks and 10/10 security cases. Both Lambda container
-smoke tests passed. **Automated CD is disabled.** The first staging deployment
+smoke tests passed. CD was disabled for that run. The first staging deployment
 used local Terraform and the image built by this CI run.
 
 [Week 7 CI](.github/workflows/ci.yml) runs on pull requests and pushes to
@@ -325,7 +325,7 @@ flowchart LR
   Gate -->|Yes| Eligible{Week 7 push and CD enabled?}
   Eligible -->|No| Done[CI only]
   Eligible -->|Yes| Review[Staging approval]
-  Review --> OIDC[OIDC and ECR] --> Apply[Terraform] --> Verify[Migration, smoke and traces]
+  Review --> OIDC[OIDC and ECR] --> Apply[Update Lambda code] --> Verify[Health, database and traces]
 ```
 
 #### Inspect a run and download Excel evidence
@@ -402,21 +402,20 @@ initialized staging backend. No AWS credentials or apply are required.
 The [reusable staging workflow](.github/workflows/deploy-staging.yml) runs
 only for a successful push to the Week 7 branch in the original repository
 when the repository variable `STAGING_ENABLED` equals `true`. Pull requests
-cannot deploy. The current setting is `false`. Keep credentials on the
-operator's machine and in AWS. GitHub staging has no deployment secrets.
+cannot deploy. Set the repository variable to `false` to stop future
+releases and cancel pending runs separately.
 
-| Release control | Behavior when configured |
+| Release control | Behavior |
 | --- | --- |
-| Environment | The `staging` environment restricts deployment branches and requires independent approval before OIDC and planning. Self-approval is blocked. |
-| Configuration | `STAGING_ROLE` and `STATE_BUCKET` identify the OIDC role and S3 backend. The current workflow also expects `DB_MASTER` and `RUNTIME_JSON`. Keep CD off until an approved credential strategy is in place. |
-| Image | Download the same run's tested image, assume the AWS role via OIDC, publish the commit SHA tag to ECR, compare image IDs and resolve the immutable digest. |
-| Terraform | Lock the encrypted S3 state and reject plans containing creates, deletes or updates outside Lambda functions. Initial provisioning and infrastructure changes require separate administrator review. |
-| Verification | Run [release.py](scripts/week-07/release.py) to migrate, ingest synthetic fixtures, test the API and find the same readiness trace in both Lambda log groups. |
+| Approval | In Actions, select **Review deployments → staging → Approve and deploy**. The designated reviewer can approve their own push. Admin bypass is disabled. Review the exact commit, workflow and container changes first. |
+| Identity | GitHub obtains temporary credentials using OIDC and the environment variable `STAGING_ROLE`. The release role cannot read SSM, RDS credentials or Terraform state. The application reads its runtime configuration from SSM. |
+| Artifact | Reject stale commits, load the tested artifact from the same run, publish the immutable commit tag to ECR and compare image IDs before resolving the digest. |
+| Deployment | [deploy.py](scripts/week-07/deploy.py) updates only the two Lambda images, using revision IDs. Terraform remains responsible for infrastructure. Migrations require a separate administrator operation. |
+| Verification | Check public health, anonymous readiness denial, then invoke a fixed read-only application probe and find its trace in both Lambda log groups. Failures trigger best-effort restoration of changed images. |
 
-The original CI commit predates the network tags and Lambda permissions
-boundaries used during provisioning. Reconcile those Terraform changes with
-the deployment branch before any automated release. See the
-[Terraform runbook](infra/terraform/README.md) for bootstrap, rollback and cleanup.
+Approve within the two-day artifact retention window. Check the job summary
+for the deployed digest and trace. See the [Terraform runbook](infra/terraform/README.md)
+for access controls, reconciliation and manual recovery.
 
 #### Verify staging and trace a request
 
@@ -470,9 +469,9 @@ denied before database access can appear only in the application group.
 | Database tests skip or fail | Check `W07_DSN`, database health and the vector extension. Clear `W07_URL` before local evaluation. |
 | Security case passes with HTTP 403, 409 or 504 | Compare expected behavior and side effects. SEC-06 requires 409 and zero deliveries. SEC-08 expects a controlled timeout. |
 | CI is green and staging is skipped | Check the event, branch and `STAGING_ENABLED`. This is the expected result while CD is disabled. |
-| Release waits for approval or fails configuration checks | Verify the independent reviewer, environment variables and approved credential setup. Never print secret values. |
-| Terraform rejects a release plan | Review the infrastructure changes separately. Preserve the state lock and plan guard. |
-| Smoke tests fail after apply | Inspect both log groups, then follow the [rollback procedure](infra/terraform/README.md#4-rollback-and-cleanup) with a retained compatible digest. |
+| Release waits for approval or fails configuration checks | Check the staging reviewer, branch restriction and OIDC role. Never print secret values. |
+| Release rejects a stale commit | Review the run for the current Week 7 branch head. |
+| Smoke tests fail after update | Inspect both log groups, then follow the [rollback procedure](infra/terraform/README.md#4-rollback-and-cleanup) with a retained compatible digest. |
 
 See the [Vietnamese demo guide](step-by-step-week-07.md),
 [security report](evidence/week-07/security-report.md) and

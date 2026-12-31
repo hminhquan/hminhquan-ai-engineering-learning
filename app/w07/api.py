@@ -441,4 +441,30 @@ def report(rid: UUID, r: Request, version: int = 1):
     return rpc(r.state, "get_report", id=rid, version=version)
 
 
-handler = Mangum(app, lifespan="off")
+_http = Mangum(app, lifespan="off")
+
+
+def handler(event, context):
+    # API Gateway always wraps HTTP input. Only a signed direct invocation
+    # can match this exact event. Never accept caller-supplied RPC fields.
+    if event != {"staging_probe": "ready"} or os.getenv("ENV") != "staging":
+        return _http(event, context)
+    trace = str(uuid4())
+    start = time.monotonic()
+    try:
+        cfg = settings()
+        if not cfg.get("member") or not cfg.get("pm") or cfg["member"] == cfg["pm"]:
+            return {"ok": False}
+        reply = invoke(
+            {
+                "op": "health_check",
+                "actor": "member",
+                "project": data.SCOPES["member"],
+                "trace": trace,
+            }
+        )
+        ok = "count" in data.validate("health_check", reply)
+        data.log(trace, "staging_probe", start, status=200 if ok else 503)
+        return {"ok": ok, "trace": trace}
+    except Exception:  # noqa: BLE001 - return no provider or credential details
+        return {"ok": False}

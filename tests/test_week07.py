@@ -180,3 +180,68 @@ def test_report_isolation_and_incomplete_evidence(monkeypatch):
         == 409
     )
     assert client.get(path, headers=alpha).json()["delivery_count"] == 0
+
+
+def test_cd_probe_is_private_and_read_only(monkeypatch, capsys):
+    monkeypatch.setenv("ENV", "staging")
+    monkeypatch.setattr(
+        api, "settings", lambda: {"member": "CANARY_ONE", "pm": "CANARY_TWO"}
+    )
+    calls = []
+    monkeypatch.setattr(api, "invoke", lambda q: calls.append(q) or {"count": 1})
+    monkeypatch.setattr(api, "_http", lambda event, context: "HTTP")
+    event = {"staging_probe": "ready"}
+    assert api.handler({"body": json.dumps(event)}, {}) == "HTTP"
+    assert api.handler(event | {"op": "send_report"}, {}) == "HTTP"
+    result = api.handler(event, {})
+    assert result == {"ok": True, "trace": calls[0]["trace"]}
+    assert calls == [
+        {
+            "op": "health_check",
+            "actor": "member",
+            "project": "ALPHA",
+            "trace": result["trace"],
+        }
+    ]
+    assert "CANARY" not in capsys.readouterr().out
+    monkeypatch.setattr(api, "invoke", lambda q: {"error": 503})
+    assert api.handler(event, {})["ok"] is False
+    monkeypatch.delenv("ENV")
+    assert api.handler(event, {}) == "HTTP"
+
+
+@pytest.mark.parametrize("fail", ["none", "second", "verify"])
+def test_cd_image_release_and_rollback(monkeypatch, fail):
+    cd = import_module("scripts.week-07.deploy")
+    old = cd.REPO + "sha256:" + "0" * 64
+    new = cd.REPO + "sha256:" + "1" * 64
+    images = {cd.DATA: old, cd.APP: old}
+    calls = []
+
+    def update(name, image, revision):
+        assert revision == images[name]
+        if name == cd.APP and fail == "second":
+            raise RuntimeError("second")
+        calls.append(name)
+        images[name] = image
+
+    def verify():
+        assert set(images.values()) == {new}
+        if fail == "verify":
+            raise RuntimeError("verify")
+        return "trace"
+
+    monkeypatch.setattr(cd, "snapshot", lambda name: (images[name], images[name]))
+    monkeypatch.setattr(cd, "update", update)
+    monkeypatch.setattr(cd, "wait", lambda name, image: None)
+    monkeypatch.setattr(cd, "verify", verify)
+    with pytest.raises(ValueError):
+        cd.deploy("other:latest")
+    if fail == "none":
+        assert cd.deploy(new) == "trace"
+        assert cd.deploy(new) == "trace"
+        assert calls == [cd.DATA, cd.APP]
+    else:
+        with pytest.raises(RuntimeError, match=fail):
+            cd.deploy(new)
+        assert set(images.values()) == {old}

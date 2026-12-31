@@ -18,16 +18,11 @@ locals {
 resource "aws_iam_role_policy" "deploy" {
   role = aws_iam_role.deploy.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = ["s3:ListBucket"], Resource = aws_s3_bucket.state.arn },
-    { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${aws_s3_bucket.state.arn}/staging.tfstate", "${aws_s3_bucket.state.arn}/staging.tfstate.tflock"] },
-    { Effect = "Allow", Action = ["s3:DeleteObject"], Resource = "${aws_s3_bucket.state.arn}/staging.tfstate.tflock" },
-    { Effect = "Allow", Action = ["ecr:GetAuthorizationToken", "ec2:Describe*", "rds:Describe*", "rds:ListTagsForResource", "logs:DescribeLogGroups", "logs:ListTagsForResource", "logs:ListTagsLogGroup"], Resource = "*" },
-    { Effect = "Allow", Action = ["ecr:Describe*", "ecr:ListTagsForResource", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:GetRepositoryPolicy"], Resource = aws_ecr_repository.image.arn },
-    { Effect = "Allow", Action = ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole"], Resource = "arn:aws:iam::${local.account}:role/ai-mvp-*-staging" },
-    { Effect = "Allow", Action = ["lambda:Get*", "lambda:List*", "lambda:UpdateFunctionCode", "lambda:InvokeFunction"], Resource = local.functions },
-    { Effect = "Allow", Action = ["logs:FilterLogEvents"], Resource = "arn:aws:logs:ap-southeast-1:${local.account}:log-group:/aws/lambda/ai-mvp-*-staging:*" },
-    { Effect = "Allow", Action = ["ssm:GetParameter", "ssm:ListTagsForResource"], Resource = "arn:aws:ssm:ap-southeast-1:${local.account}:parameter/ai-mvp/staging/runtime" },
-    { Effect = "Allow", Action = ["apigateway:GET"], Resource = "arn:aws:apigateway:ap-southeast-1::/apis/*" }
+    { Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
+    { Effect = "Allow", Action = ["ecr:DescribeImages", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:GetRepositoryPolicy"], Resource = aws_ecr_repository.image.arn },
+    { Effect = "Allow", Action = ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"], Resource = local.functions },
+    { Effect = "Allow", Action = ["lambda:InvokeFunction"], Resource = local.functions[0] },
+    { Effect = "Allow", Action = ["logs:FilterLogEvents"], Resource = [for name in ["application", "data-access"] : "arn:aws:logs:ap-southeast-1:${local.account}:log-group:/aws/lambda/ai-mvp-${name}-staging:*"] }
   ] })
 }
 output "role" { value = aws_iam_role.deploy.arn }

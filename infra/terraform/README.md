@@ -43,7 +43,7 @@ OIDC provider into bootstrap state before applying if the account already
 has one. Check the repository subject before use. Keep bootstrap state
 encrypted on a restricted administrator machine, backed up separately.
 Only staging uses the new private, encrypted, versioned S3 backend. The
-release role reads and writes one state key and deletes only its lock.
+release role has no state access.
 The approved boundary must allow the scoped actions in oidc.tf.
 
 ## 2. First image and foundation
@@ -83,8 +83,7 @@ Optional rates maps each live model to input and output USD per million
 tokens. Only set it after checking the [official price](https://openai.com/api/pricing/)
 and recording the effective date. No default rates or simulated usage.
 Both Terraform inputs are ephemeral and use write-only AWS attributes.
-Increment revision deliberately to rotate both values and align the GitHub
-secrets. Never pass secrets on the command line or upload state or plans.
+Increment revision deliberately to rotate both values. Keep them out of GitHub. Never pass secrets on the command line or upload state or plans.
 
 The release helper sends the master value just in a synchronous, signed TLS
 Invoke payload to the private function. The migration opens a verified TLS
@@ -99,32 +98,39 @@ The import generates correlation IDs for historical events without traces.
 
 ## 3. Subsequent GitHub releases
 
-**Current status** — Keep repository variable `STAGING_ENABLED=false`.
-Credentials remain local and in AWS. The GitHub staging environment has
-no deployment secrets. The initial deployment used network tags and Lambda
-permissions boundaries missing from commit f9731a4.
-Reconcile the deployment branch with the live configuration before release.
+Restrict the GitHub environment `staging` to `week-07/LLMops-security-staging`.
+Require manual approval by the designated owner, allow self-review for this
+single-maintainer repository and disable administrator bypass. Set the environment
+variable `STAGING_ROLE` to the bootstrap role output. Confirm the OIDC subject
+matches the immutable repository IDs and environment in [oidc.tf](bootstrap/oidc.tf).
+Enable `STAGING_ENABLED=true` at repository level only after these checks.
 
-The [CI workflow](../../.github/workflows/ci.yml) can call the reusable
-[release workflow](../../.github/workflows/deploy-staging.yml) after all
-three jobs succeed on a trusted Week 7 push. It requires the repository
-flag to be true, independent environment approval, variables `STATE_BUCKET`
-and `STAGING_ROLE`, and secrets `DB_MASTER` and `RUNTIME_JSON`. The current
-secret handling decision keeps this path disabled. Protect workflow changes,
-prevent self-review and restrict deployments to `week-07/LLMops-security-staging`.
-Do not configure AWS access keys. Keep a separate admin identity for foundation
-changes. The CD role can publish and update existing function code but cannot
-provision the VPC, database or IAM roles. Review inherited IAM grants to exclude
-other data invokers. The environment approval occurs **before** OIDC and plan.
-The JSON plan guard rejects changes outside Lambda updates. No plan artifact
-crosses jobs. Recheck provider read permissions and the boundary on first run.
+Review the commit and CI results before approving in GitHub Actions. Deployed
+code inherits runtime access, so review changes to the Dockerfile, dependencies,
+handlers and workflows. The release job needs no GitHub deployment secrets.
+It publishes the verified image and updates data access first, then application.
+Keep both versions compatible during this interval. The signed application
+probe accepts only a fixed readiness event and performs a database read.
+The bootstrap helper and the full synthetic evaluation remain operator tasks.
 
-The release uses the passing run's saved image, compares the local and ECR
-image IDs, applies its digest once via Terraform, migrates, seeds, exercises
-the HTTP suite and waits for one trace in both log groups. Review the job
-summary and URL. Failure after apply requires explicit rollback.
+Avoid concurrent infrastructure applies. Before each administrator Terraform
+plan, read both deployed digests with the command below and set `TF_VAR_digest`
+to their shared sha256 value. Stop if they differ. Terraform refresh will
+observe the image change made by CD. Review the plan for unintended rollback.
+
+```bash
+for function in ai-mvp-data-access-staging ai-mvp-application-staging; do
+  aws lambda get-function --region ap-southeast-1 --function-name "$function" \
+    --query Code.ResolvedImageUri --output text
+done
+```
 
 ## 4. Rollback and cleanup
+
+The release script attempts to restore changed images in reverse order after
+an update or verification failure. A cancellation, timeout or concurrent update
+can interrupt recovery. Inspect both digests and the previous image URIs in
+the run log. Disable future releases and cancel queued jobs before manual recovery.
 
 Find a retained, compatible digest with `aws ecr describe-images --repository-name ai-mvp-staging`.
 Set TF_VAR_digest to that digest, supply the same ephemeral inputs and backend,
