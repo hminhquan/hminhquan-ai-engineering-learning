@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!app/
+!app/*.py
+!app/services/
+!app/services/*.py
+!app/w07/
+!app/w07/*.py
+!app/w07/schema.sql
+!data/
+!data/documents/
+!data/documents/**
+!data/jira/
+!data/jira/issues.json
+**/__pycache__/
+**/.env*

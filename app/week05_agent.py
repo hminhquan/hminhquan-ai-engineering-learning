@@ -16,7 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapte
 
 logger = logging.getLogger("uvicorn.error.week05")
 
-REFERENCE = date(2026, 12, 17)
+# Week 5 sprint snapshot, independent of the later reporting period.
+REFERENCE = date(2026, 11, 20)
 Project = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9]{0,15}$")]
 Key = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9]{0,15}-[1-9][0-9]*$")]
 

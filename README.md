@@ -217,3 +217,262 @@ kill "$server"
 The evaluator runs in-process and works with the server stopped. Each execution adds
 fresh reports to the local ignored SQLite file and replaces the selected workbook.
 See the [walkthrough](step-by-step-week-06.md) and [submission](evidence/week-06/submission.md).
+
+## Week 7 — secured MVP and AWS staging
+
+Slide 34 requires a repeatable staging release, latency, model usage and cost,
+tool traces, authorization, input validation and adversarial regression tests.
+Slide 35 suggests technologies. The two Lambdas, private RDS, Terraform, OIDC,
+Excel and the NAT-free design are additional delivery requirements.
+
+HTTP API → FastAPI/Mangum application Lambda → synchronous private data Lambda
+→ PostgreSQL 16 with pgvector. Only the first function contacts SSM, OpenAI and
+the Lambda API. Both use one image pinned by digest. The private function
+generates an IAM DB token locally, validates the regional RDS CA and reuses a
+connection. There is no public database, NAT, gateway to the VPC or DB password
+in the application. The Jira fixture runs in-process, including on Lambda.
+
+### Run locally
+
+Use Python 3.13, Docker with Compose v2 and a clean synthetic database. Run
+from the repository root. Keep the same exported values in the terminal used
+for the client. Do not overwrite existing dotenv files.
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+export W07_MEMBER=$(openssl rand -hex 32) W07_PM=$(openssl rand -hex 32)
+docker compose up --build
+```
+
+For a second terminal, use a shared private, ignored .env with those two
+values or start Compose detached with `docker compose up --build -d` in the
+first terminal. The app runs idempotent schema setup at startup. Jira on
+127.0.0.1:8001 is an independent teaching mock without production auth.
+
+```bash
+export W07_DSN=postgresql://training:training@127.0.0.1:5432/aibootcamp
+.venv/bin/python -m pytest -q
+.venv/bin/python -m scripts.week-07.demo
+.venv/bin/python -m scripts.week-07.evaluate
+W07_URL=http://127.0.0.1:8000 .venv/bin/python -m scripts.week-07.evaluate --output /tmp/w07.xlsx
+```
+
+Without W07_URL, the runner uses FastAPI TestClient, a direct adapter and
+W07_DSN. It creates temporary bearer values if missing. With W07_URL, supply
+the deployed member and PM tokens. Each run upserts synthetic documents and
+creates two test reports. Use an authorized isolated environment. The output
+is [evidence.xlsx](evidence/week-07/evidence.xlsx). Empty usage and cost
+cells mean unavailable. The HTTP runner exits nonzero on failed cases.
+Repository scan, pytest, Terraform and container checks are separate CI gates.
+
+For a standalone server after starting just the db service, run
+`.venv/bin/python -c 'from app.w07.data import migrate; migrate()'`, then
+`.venv/bin/python -m uvicorn app.w07.api:app --no-access-log`.
+Set W07_KEY and W07_MODEL together for live OpenAI requests and re-run ingest.
+With no key, local feature hashing and exact line extraction support offline
+regression. The live-only /meeting endpoint uses Week 2 structured output.
+No real Jira mutation or mail is sent. Delivery means a committed inbox row.
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS -X POST -H "Authorization: Bearer $W07_PM" http://127.0.0.1:8000/ingest
+curl -fsS -H "Authorization: Bearer $W07_MEMBER" -H 'Content-Type: application/json' -d '{"project":"ALPHA","question":"UAT sign-off date"}' http://127.0.0.1:8000/ask
+```
+
+Only /health is public. ALPHA members can read, ask and analyze. The PM can
+also ingest, generate, review and send. Optional W07_OTHER maps to a BETA PM.
+F01 uses Week 3 chunks and Week 4 grounded citations. F02 uses Week 5 Jira
+validation and blocker rules. F03 invokes the Week 6 report builder. F04
+locks immutable versioned reports for PM review, audit and idempotent delivery.
+To import trusted historical fixtures locally, run
+`.venv/bin/python -m scripts.week-07.import_sqlite .week06.sqlite`.
+Matching report IDs are skipped. Import into an empty target first and compare
+the counts. No SQLite file is included in the deployment.
+
+### GitHub Actions CI
+
+**Verified on 31 December 2026.** [Run 52917892372](https://github.com/hminhquan/hminhquan-ai-engineering-learning/actions/runs/52917892372)
+passed for [commit f9731a4](https://github.com/hminhquan/hminhquan-ai-engineering-learning/commit/f9731a421a1e92a24edbb9b178c5022992deef8f).
+Pytest passed all 74 tests with two warnings. The HTTP evaluation passed
+16/16 functional checks and 10/10 security cases. Both Lambda container
+smoke tests passed. CD was disabled for that run. The first staging deployment
+used local Terraform and the image built by this CI run.
+
+[Week 7 CI](.github/workflows/ci.yml) runs on pull requests and pushes to
+`week-07/LLMops-security-staging`. It has no manual dispatch trigger. Three
+jobs run in parallel on Ubuntu. A failure in any job blocks release.
+
+| Job | Checks in execution order | Evidence |
+| --- | --- | --- |
+| `tests` | Python 3.13 and PostgreSQL 16 with pgvector, Ruff lint and format, HTTP evaluation, workbook upload, full pytest suite, pip-audit | `sanitized/evidence.xlsx` and job logs |
+| `infrastructure` | Terraform 1.11.4 format, backend-disabled initialization and validation of both roots, Trivy configuration scan, Gitleaks with full checkout history | Terraform and scanner logs |
+| `image` | Build one Linux AMD64 Lambda image, scan with Trivy, invoke both handlers using the [smoke script](scripts/week-07/smoke.sh) | On push, `tested-image/image.tar` retained for two days |
+
+Trivy blocks **CRITICAL** findings. Review lower severities separately.
+The test job attempts the workbook upload, pytest and pip-audit even after
+an earlier step fails. An uploaded workbook alone does not prove CI passed.
+
+```mermaid
+flowchart LR
+  Event[PR or Week 7 push] --> Tests[Tests and evaluation]
+  Event --> Infra[Terraform and scans]
+  Event --> Image[Build, scan and smoke]
+  Tests --> Gate{All three passed?}
+  Infra --> Gate
+  Image --> Gate
+  Gate -->|No| Stop[Release blocked]
+  Gate -->|Yes| Eligible{Week 7 push and CD enabled?}
+  Eligible -->|No| Done[CI only]
+  Eligible -->|Yes| Review[Staging approval]
+  Review --> OIDC[OIDC and ECR] --> Apply[Update Lambda code] --> Verify[Health, database and traces]
+```
+
+#### Inspect a run and download Excel evidence
+
+1. Open [Actions → Week 7 CI](https://github.com/hminhquan/hminhquan-ai-engineering-learning/actions/workflows/ci.yml).
+   Select the run for the intended branch and verify its commit SHA and event.
+2. Expand each job. In `tests`, inspect the evaluation output for SEC-01
+   through SEC-10 and the pytest summary for regressions.
+3. On the run summary, download **Artifacts → sanitized**, extract the ZIP
+   and open `evidence.xlsx`. Check **Tổng quan**, then filter **Security**
+   and **Functional** by status. The workbook is generated before CI finishes,
+   so use the run conclusion for pipeline status.
+4. For a release, confirm the same successful push run also produced
+   **tested-image**. Never substitute an image from a PR or a different SHA.
+
+With an authenticated GitHub CLI, run these commands from the repository root.
+The example selects the recorded run. Replace the ID for a newer run.
+
+```bash
+gh run list --branch week-07/LLMops-security-staging --limit 10
+RUN=52917892372
+gh run view "$RUN" --json headSha,event,conclusion,url
+gh run view "$RUN" --log-failed
+gh run download "$RUN" -n sanitized -D "evidence/week-07/run-$RUN"
+```
+
+For an active run, use `gh run watch "$RUN" --exit-status`. If an artifact has
+expired, rerun CI for the reviewed commit and inspect the new run.
+
+#### Reproduce CI checks locally
+
+Complete the Python and Compose setup above. Use an isolated local database.
+The following Bash commands clear the remote target and live model settings
+inside a subshell. They leave the staging environment unchanged.
+
+```bash
+(
+  set -e
+  unset W07_URL W07_KEY W07_MODEL PARAM DATA_FUNCTION DB_HOST
+  export W07_DSN=postgresql://training:training@127.0.0.1:5432/aibootcamp
+  docker compose up -d --wait db
+  .venv/bin/python -m pip install ruff==0.17.8 pip-audit
+  .venv/bin/ruff check app/w07 scripts/week-07 tests/test_week07.py
+  .venv/bin/ruff format --check app/w07 scripts/week-07 tests/test_week07.py
+  .venv/bin/python -m scripts.week-07.evaluate --output /tmp/week07-ci.xlsx
+  .venv/bin/python -m pytest -q
+  .venv/bin/pip-audit -r requirements.txt
+)
+```
+
+Use Terraform, Gitleaks, Trivy, Docker, curl and jq for the remaining checks.
+A temporary Terraform data directory keeps these checks separate from any
+initialized staging backend. No AWS credentials or apply are required.
+
+```bash
+(
+  set -e
+  terraform fmt -check -recursive infra/terraform
+  for root in infra/terraform/{bootstrap,staging}; do
+    export TF_DATA_DIR="$(mktemp -d)"
+    terraform -chdir="$root" init -backend=false -lockfile=readonly
+    terraform -chdir="$root" validate
+  done
+  trivy config --severity CRITICAL --exit-code 1 infra
+  gitleaks git --redact=100
+  docker build --platform linux/amd64 --provenance=false -t w07 .
+  trivy image --severity CRITICAL --exit-code 1 w07
+  bash scripts/week-07/smoke.sh
+)
+```
+
+### CD and AWS staging
+
+The [reusable staging workflow](.github/workflows/deploy-staging.yml) runs
+only for a successful push to the Week 7 branch in the original repository
+when the repository variable `STAGING_ENABLED` equals `true`. Pull requests
+cannot deploy. Set the repository variable to `false` to stop future
+releases and cancel pending runs separately.
+
+| Release control | Behavior |
+| --- | --- |
+| Approval | In Actions, select **Review deployments → staging → Approve and deploy**. The designated reviewer can approve their own push. Admin bypass is disabled. Review the exact commit, workflow and container changes first. |
+| Identity | GitHub obtains temporary credentials using OIDC and the environment variable `STAGING_ROLE`. The release role cannot read SSM, RDS credentials or Terraform state. The application reads its runtime configuration from SSM. |
+| Artifact | Reject stale commits, load the tested artifact from the same run, publish the immutable commit tag to ECR and compare image IDs before resolving the digest. |
+| Deployment | [deploy.py](scripts/week-07/deploy.py) updates only the two Lambda images, using revision IDs. Terraform remains responsible for infrastructure. Migrations require a separate administrator operation. |
+| Verification | Check public health, anonymous readiness denial, then invoke a fixed read-only application probe and find its trace in both Lambda log groups. Failures trigger best-effort restoration of changed images. |
+
+Approve within the two-day artifact retention window. Check the job summary
+for the deployed digest and trace. See the [Terraform runbook](infra/terraform/README.md)
+for access controls, reconciliation and manual recovery.
+
+#### Verify staging and trace a request
+
+The Singapore deployment passed 16 functional checks and 10 safety cases
+on 31 December 2026 using the mock model and private RDS PostgreSQL 16.16.
+[Health](https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com/health)
+is public. An anonymous readiness request should return 401.
+
+```bash
+W07_URL=https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com
+curl -fsS "$W07_URL/health"
+curl -sS -o /dev/null -w '%{http_code}\n' "$W07_URL/ready"
+```
+
+For an authorized demo on the original deployment machine, the following
+command reads the local tokens without displaying them. It upserts fixtures,
+creates two synthetic reports and records one mock delivery.
+
+```bash
+(
+  set +x
+  set -e
+  export W07_URL=https://7286qfycg3.execute-api.ap-southeast-1.amazonaws.com
+  runtime="$HOME/.config/ai-mvp-staging/runtime.json"
+  W07_MEMBER=$(jq -er .member "$runtime")
+  W07_PM=$(jq -er .pm "$runtime")
+  export W07_MEMBER W07_PM
+  .venv/bin/python -m scripts.week-07.evaluate --output /tmp/week07-staging.xlsx
+)
+```
+
+Copy the trace ID for `ready` from the terminal or **Telemetry** sheet.
+In [CloudWatch Logs Insights](https://ap-southeast-1.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-1#logsV2:logs-insights),
+select `/aws/lambda/ai-mvp-application-staging` and
+`/aws/lambda/ai-mvp-data-access-staging`. Set the time range to include the
+run and replace the placeholder below. Logs are retained for seven days.
+
+```text
+fields @timestamp, function, feature, tool, status, latency_ms
+| filter trace_id = "REPLACE_WITH_TRACE_ID"
+| sort @timestamp asc
+```
+
+Expect an application HTTP event and a data `health_check` event. Requests
+denied before database access can appear only in the application group.
+
+#### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Database tests skip or fail | Check `W07_DSN`, database health and the vector extension. Clear `W07_URL` before local evaluation. |
+| Security case passes with HTTP 403, 409 or 504 | Compare expected behavior and side effects. SEC-06 requires 409 and zero deliveries. SEC-08 expects a controlled timeout. |
+| CI is green and staging is skipped | Check the event, branch and `STAGING_ENABLED`. This is the expected result while CD is disabled. |
+| Release waits for approval or fails configuration checks | Check the staging reviewer, branch restriction and OIDC role. Never print secret values. |
+| Release rejects a stale commit | Review the run for the current Week 7 branch head. |
+| Smoke tests fail after update | Inspect both log groups, then follow the [rollback procedure](infra/terraform/README.md#4-rollback-and-cleanup) with a retained compatible digest. |
+
+See the [Vietnamese demo guide](step-by-step-week-07.md),
+[security report](evidence/week-07/security-report.md) and
+[cost assumptions](evidence/week-07/aws-cost-estimation.md).
